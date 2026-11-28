@@ -15,7 +15,7 @@ change that breaks existing code raises the minor number.
   `parseGpData` recognize those four and TLE text. Each returns `std::vector<Tle>`, so `Sgp4`
   propagates the sets unchanged. The readers keep the OMM's extra digits, check the frame, time
   system and theory (refusing SGP4-XP sets), and are fuzzed like the TLE reader. See
-  [Satellite geometry](docs/guide/satellite-geometry.md).
+  [Satellite geometry](docs/guide/satellite-geometry.md). [#31]
 
 ### Changed
 
@@ -24,7 +24,7 @@ change that breaks existing code raises the minor number.
   replies "No GP data found" and "GP data has not updated since your last successful download",
   read as names, gave no sets. It now throws `astro::Error` with the line number, quoting the
   line. `parseGpData` throws the same way. Text with only blank lines and comments still gives no
-  sets. Code that fed `parseMany` stray text lines must remove them first.
+  sets. Code that fed `parseMany` stray text lines must remove them first. [#31]
 
 ## [0.4.0] - 2026-11-15
 
