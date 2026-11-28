@@ -37,7 +37,52 @@ Things to know about `Sgp4`:
   failure at every sample, `tryPropagate(dt)` (and `tryPropagateMinutes(minutes)`) returns an
   `Sgp4Result`, the state and its status, instead of throwing.
 - **Element sets.** `Tle::parseMany` reads a file of sets (with or without name lines);
-  `line1()` and `line2()` write a set back and throw if a value does not fit its columns.
+  `line1()` and `line2()` write a set back and throw if a value does not fit its columns. A name
+  line must be followed by its set, so text that is not element sets (CelesTrak's "No GP data
+  found", a server's error message) throws `astro::Error` quoting its first line, rather than
+  returning no sets.
+
+### Catalog numbers above 99 999: CSV, JSON, XML and KVN
+
+A two-line element set has five columns for the catalog number, and the catalog passed 99 999 in
+July 2026. CelesTrak (and Space-Track) give every object, those included, in the keywords of the
+CCSDS Orbit Mean-elements Message (OMM): as CSV, JSON, XML or KVN (keyword = value lines). The readers
+in `orbit/omm.h` return the same `Tle` values, so `Sgp4` and everything after it work unchanged:
+
+| Text | Reader |
+|---|---|
+| CSV with a header row (CelesTrak `FORMAT=CSV`, Space-Track CSV) | `parseOmmCsv` |
+| JSON (CelesTrak `FORMAT=JSON` / `JSON-PRETTY`, Space-Track JSON) | `parseOmmJson` |
+| CCSDS OMM XML (CelesTrak `FORMAT=XML`) | `parseOmmXml` |
+| CCSDS OMM KVN (CelesTrak `FORMAT=KVN`) | `parseOmmKvn` |
+| any of these, or TLE text | `parseGpData` (the format from `detectGpFormat`) |
+
+<!-- snippet: examples/sgp4_passes.cpp#omm -->
+```cpp
+// Catalog numbers above 99999 do not fit a TLE: CelesTrak gives them as OMM keywords in CSV, JSON, XML or
+// KVN. parseGpData() recognizes any of these, or TLE text, and returns Tle values that Sgp4 takes as before.
+const char* csv =
+    "OBJECT_NAME,OBJECT_ID,EPOCH,MEAN_MOTION,ECCENTRICITY,INCLINATION,RA_OF_ASC_NODE,ARG_OF_PERICENTER,"
+    "MEAN_ANOMALY,EPHEMERIS_TYPE,CLASSIFICATION_TYPE,NORAD_CAT_ID,ELEMENT_SET_NO,REV_AT_EPOCH,BSTAR,"
+    "MEAN_MOTION_DOT,MEAN_MOTION_DDOT\n"
+    "GSLV R/B,2026-245B,2026-11-24T18:31:46.072992,2.20487643,.73827055,20.5748,246.1237,195.2105,116.2504,"
+    "0,U,101229,999,56,.2447892E-2,.244187E-2,.1000229E-5\n";
+for (const Tle& set : parseGpData(csv)) {
+    const Sgp4 rb(set);
+    std::cout << set.name << " (" << set.satnum << ") at " << rb.epoch().iso8601(0) << ": TEME "
+              << rb.propagate(0.0).r << " m\n";
+}
+```
+
+- **More digits.** OMM values are not cut to TLE columns (B\* `.90937955E-4` rather than
+  `90938-4`, the epoch to a microsecond), and are kept in full. For the ISS that moves the SGP4
+  position a day later by about 0.3 m.
+- **Strict.** A missing element, a malformed number or a set whose `REF_FRAME`, `TIME_SYSTEM`,
+  `CENTER_NAME` or `MEAN_ELEMENT_THEORY` is not that of SGP4 (`SGP4-XP` sets among them) throws
+  `astro::Error` with the line and keyword. A set without its drag terms (`BSTAR`,
+  `MEAN_MOTION_DOT`, `MEAN_MOTION_DDOT`) is refused rather than propagated without drag.
+- **Back to TLE.** `line1()` and `line2()` write numbers up to 339 999 in Alpha-5 (`A1229` is
+  101 229) for tools that read it; CelesTrak itself does not.
 
 ## Passes over a ground station
 

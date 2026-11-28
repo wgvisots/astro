@@ -16,7 +16,8 @@
  *         limitations under the License.
  **********************************************************************/
 
-// Two-line elements -> SGP4 -> passes over a ground station, with look angles and Doppler.
+// Two-line elements -> SGP4 -> passes over a ground station, with look angles and Doppler; and an element set
+// beyond catalog number 99999, from CelesTrak's CSV.
 
 #include <iomanip>
 #include <iostream>
@@ -24,6 +25,7 @@
 #include "astro/core/angle.h"
 #include "astro/frames/eop.h"
 #include "astro/frames/transform.h"
+#include "astro/orbit/omm.h"
 #include "astro/orbit/sgp4.h"
 #include "astro/orbit/tle.h"
 #include "astro/orbit/trajectory.h"
@@ -65,5 +67,21 @@ int main() {
                   << " m/s, Doppler " << dopplerShift(437e6, look.rangeRate) << " Hz\n";
     }
     //! [look]
+
+    //! [omm]
+    // Catalog numbers above 99999 do not fit a TLE: CelesTrak gives them as OMM keywords in CSV, JSON, XML or
+    // KVN. parseGpData() recognizes any of these, or TLE text, and returns Tle values that Sgp4 takes as before.
+    const char* csv =
+        "OBJECT_NAME,OBJECT_ID,EPOCH,MEAN_MOTION,ECCENTRICITY,INCLINATION,RA_OF_ASC_NODE,ARG_OF_PERICENTER,"
+        "MEAN_ANOMALY,EPHEMERIS_TYPE,CLASSIFICATION_TYPE,NORAD_CAT_ID,ELEMENT_SET_NO,REV_AT_EPOCH,BSTAR,"
+        "MEAN_MOTION_DOT,MEAN_MOTION_DDOT\n"
+        "GSLV R/B,2026-245B,2026-11-24T18:31:46.072992,2.20487643,.73827055,20.5748,246.1237,195.2105,116.2504,"
+        "0,U,101229,999,56,.2447892E-2,.244187E-2,.1000229E-5\n";
+    for (const Tle& set : parseGpData(csv)) {
+        const Sgp4 rb(set);
+        std::cout << set.name << " (" << set.satnum << ") at " << rb.epoch().iso8601(0) << ": TEME "
+                  << rb.propagate(0.0).r << " m\n";
+    }
+    //! [omm]
     return 0;
 }

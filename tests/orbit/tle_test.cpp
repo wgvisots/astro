@@ -606,6 +606,32 @@ TEST(Tle, ParseManyReportsUnpairedLinesWithTheirLineNumber) {
     expectErrorNaming([] { (void)Tle::parseMany(kLine1 + "\nISS (ZARYA)\n" + kLine2 + "\n"); }, "text line 1");
 }
 
+// Text that is not element sets throws, quoting its first line, rather than giving no sets: here the two answers
+// CelesTrak's gp.php gives in place of data, as it sent them on 2026-11-28.
+TEST(Tle, ParseManyRefusesANameWithoutASet) {
+    expectErrorNaming([] { (void)Tle::parseMany("No GP data found"); },
+                      "TLE: text line 1: 'No GP data found' is not an element set");
+    expectErrorNaming(
+        [] {
+            (void)Tle::parseMany("GP data has not updated since your last successful\r\n"
+                                 "download of GROUP=active at 2026-11-28 15:34:46 UTC.\r\n"
+                                 "Data is updated once every 2 hours.\r\n");
+        },
+        "TLE: text line 1: 'GP data has not updated since your last successful' is not an element set");
+    // A name at the end, after complete sets, blank lines and comments.
+    expectErrorNaming([] { (void)Tle::parseMany(kLine1 + "\n" + kLine2 + "\n\n# note\nISS (ZARYA)\n"); },
+                      "text line 5: 'ISS (ZARYA)'");
+    // Two names in a row: the first has no set.
+    expectErrorNaming([] { (void)Tle::parseMany("FIRST\nISS (ZARYA)\n" + kLine1 + "\n" + kLine2 + "\n"); },
+                      "text line 1: 'FIRST'");
+    // A long line is cut in the message.
+    expectErrorNaming([] { (void)Tle::parseMany(std::string(200, 'x')); }, std::string(80, 'x') + "...'");
+    // A name followed, past blank lines and comments, by its set is still read.
+    const std::vector<Tle> sets = Tle::parseMany("ISS (ZARYA)\n\n# comment\n" + kLine1 + "\n" + kLine2 + "\n");
+    ASSERT_EQ(sets.size(), 1u);
+    EXPECT_EQ(sets[0].name, "ISS (ZARYA)");
+}
+
 TEST(Tle, ParseManyAcceptsNamesBlankLinesCommentsAndBothLineEndings) {
     const std::vector<Tle> sets =
         Tle::parseMany("# two-line and three-line sets, mixed\n"

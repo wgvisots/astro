@@ -75,6 +75,7 @@
 #include "astro/orbit/integration.h"
 #include "astro/orbit/kepler.h"
 #include "astro/orbit/numerical.h"
+#include "astro/orbit/omm.h"
 #include "astro/orbit/secular.h"
 #include "astro/orbit/sgp4.h"
 #include "astro/orbit/state12.h"

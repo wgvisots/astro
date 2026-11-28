@@ -473,13 +473,24 @@ std::vector<Tle> Tle::parseMany(std::string_view text, bool verifyChecksum) {
     // A data line starts with "1 " or "2 " and is at least as long as the shortest line parse() takes (64 and 63
     // columns). Any other line that is not blank and not a '#' comment is a name. Names are at most 24 columns, so
     // one that happens to start with "1 " is not taken for data.
-    const auto unpaired = [](std::size_t lineNumber, const char* what) {
+    //
+    // A name must be followed by the line 1 of its set. Text that is not element sets at all (a server's "No GP
+    // data found", an error page) is then refused at its first line rather than read as names without sets, which
+    // would return no sets and no error.
+    const auto unpaired = [](std::size_t lineNumber, const std::string& what) {
         throw Error("TLE: text line " + std::to_string(lineNumber) + ": " + what);
+    };
+    const auto nameWithoutSet = [&](std::size_t lineNumber, const std::string& name) {
+        constexpr std::size_t shown  = 80;
+        const std::string     quoted = name.size() > shown ? name.substr(0, shown) + "..." : name;
+        unpaired(lineNumber,
+                 "'" + quoted + "' is not an element set: a name line must be followed by line 1 of its set");
     };
     std::vector<Tle>   out;
     std::istringstream in{std::string(text)};
     std::string        raw, name, line1;
     std::size_t        lineNumber = 0, line1Number = 0; // counted from 1; line1Number is 0 when no line 1 is waiting
+    std::size_t        nameNumber = 0;                  // the line of `name`; 0 when no name is waiting
     while (std::getline(in, raw)) {
         ++lineNumber;
         const std::string t = trim(raw);
@@ -494,18 +505,25 @@ std::vector<Tle> Tle::parseMany(std::string_view text, bool verifyChecksum) {
             }
             out.push_back(parse(line1, t, name, verifyChecksum));
             name.clear();
+            nameNumber  = 0;
             line1Number = 0;
         } else if (isLine1) {
             line1       = t;
             line1Number = lineNumber;
         } else if (isLine2) {
             unpaired(lineNumber, "line 2 of an element set without its line 1");
+        } else if (nameNumber != 0) {
+            nameWithoutSet(nameNumber, name);
         } else {
-            name = t;
+            name       = t;
+            nameNumber = lineNumber;
         }
     }
     if (line1Number != 0) {
         unpaired(line1Number, "line 1 of an element set is not followed by its line 2");
+    }
+    if (nameNumber != 0) {
+        nameWithoutSet(nameNumber, name);
     }
     return out;
 }

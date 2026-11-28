@@ -4,6 +4,28 @@ All notable changes to astro. The format follows [Keep a Changelog](https://keep
 and the version numbers follow [semantic versioning](https://semver.org/spec/v2.0.0.html): before 1.0, a
 change that breaks existing code raises the minor number.
 
+## [Unreleased]
+
+### Added
+
+- **GP element sets in the OMM formats** (`astro/orbit/omm.h`), for catalog numbers above 99 999,
+  which a two-line element set cannot carry (CelesTrak reached that limit on 2026-07-11).
+  `parseOmmCsv`, `parseOmmJson`, `parseOmmXml` and `parseOmmKvn` read the CCSDS Orbit
+  Mean-elements Message keywords as CelesTrak and Space-Track give them. `detectGpFormat` and
+  `parseGpData` recognize those four and TLE text. Each returns `std::vector<Tle>`, so `Sgp4`
+  propagates the sets unchanged. The readers keep the OMM's extra digits, check the frame, time
+  system and theory (refusing SGP4-XP sets), and are fuzzed like the TLE reader. See
+  [Satellite geometry](docs/guide/satellite-geometry.md). [#31]
+
+### Changed
+
+- **`Tle::parseMany` throws for a name line that no set follows** (another name, or the end of the
+  text). Text that is not element sets used to give an empty vector and no error: CelesTrak's
+  replies "No GP data found" and "GP data has not updated since your last successful download",
+  read as names, gave no sets. It now throws `astro::Error` with the line number, quoting the
+  line. `parseGpData` throws the same way. Text with only blank lines and comments still gives no
+  sets. Code that fed `parseMany` stray text lines must remove them first. [#31]
+
 ## [0.4.0] - 2026-11-15
 
 ### Breaking changes
@@ -309,6 +331,7 @@ About 60 defects, each with a regression test that failed first [#6, #8, #10]. A
 The first milestone [#1]: time scales, geodesy, reference frames, ephemerides, astrometry, orbit
 propagation and satellite geometry. Not tagged.
 
+[Unreleased]: https://github.com/wgvisots/astro/compare/v0.4.0...HEAD
 [0.4.0]: https://github.com/wgvisots/astro/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/wgvisots/astro/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/wgvisots/astro/compare/db6a4b2...v0.2.0

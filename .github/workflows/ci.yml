@@ -171,7 +171,7 @@ jobs:
     - name: Fuzz
       run: |
         status=0
-        for target in angle eop iso8601 leap_seconds spk tle; do
+        for target in angle eop iso8601 leap_seconds omm spk tle; do
           mkdir -p "found/$target"
           echo "::group::$target"
           build/fuzz/astro_fuzz_$target "found/$target" "fuzz/corpus/$target" -max_total_time=60 \

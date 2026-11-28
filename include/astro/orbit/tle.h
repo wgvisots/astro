@@ -81,9 +81,12 @@ struct ASTRO_EXPORT Tle {
     ///
     /// Blank lines, and lines whose first character is '#' (comments), are skipped wherever they are. A
     /// data line starts with "1 " or "2 " and is at least 64 (line 1) or 63 (line 2) columns long; any
-    /// other line is a name, and the last name before a line 1 belongs to that set. Throws astro::Error
-    /// with the line number in `text` (from 1) for a line 1 that is not followed by its line 2 and for a
-    /// line 2 without a line 1 before it, and whatever parse() throws for a set.
+    /// other line is a name, which belongs to the set whose line 1 follows it. Throws astro::Error with the
+    /// line number in `text` (from 1) for a line 1 that is not followed by its line 2, for a line 2 without a
+    /// line 1 before it, for a name that is not followed by a line 1 (another name, or the end of the text),
+    /// and whatever parse() throws for a set. So text that is not element sets, such as a server's
+    /// "No GP data found", throws, quoting its first line, instead of giving no sets. Text with nothing but
+    /// blank lines and comments gives no sets.
     [[nodiscard]] static std::vector<Tle> parseMany(std::string_view text, bool verifyChecksum = true);
 
     /// @{

@@ -31,6 +31,7 @@
 #include "astro/ephemeris/low_precision.h"
 #include "astro/frames/transform.h"
 #include "astro/orbit/elements.h"
+#include "astro/orbit/omm.h"
 #include "astro/orbit/sgp4.h"
 #include "astro/orbit/tle.h"
 #include "astro/time/julian_date.h"
@@ -81,6 +82,10 @@ TEST(ErrorMessage, StartsWithTheFunctionName) {
         {"equinoctialToKeplerian",       [] { (void)equinoctialToKeplerian({-2.0e7, 1.2, 0.9, 0.1, 0.2, 1.0}); }  },
         {"mahalanobis2",                 [&] { (void)mahalanobis2(d, Mat6::identity(), 7); }                      },
         {"Sgp4",                         [&] { (void)Sgp4(tle); }                                                 },
+        {"parseOmmCsv",                  [] { (void)parseOmmCsv("NORAD_CAT_ID\nx\n"); }                           },
+        {"parseOmmJson",                 [] { (void)parseOmmJson("42"); }                                         },
+        {"parseOmmXml",                  [] { (void)parseOmmXml("<opm/>"); }                                      },
+        {"parseOmmKvn",                  [] { (void)parseOmmKvn("OBJECT_NAME = X\n"); }                           },
     };
     for (const Case& c : cases) {
         const std::string message = messageOf(c.call);

@@ -11,7 +11,7 @@
 # Each target stops at the first crash, sanitizer report or failed property and saves the input.
 # `ctest -L fuzz` runs every target for a few seconds over its seed corpus, as a smoke test.
 
-set(ASTRO_FUZZ_TARGETS angle eop iso8601 leap_seconds spk tle)
+set(ASTRO_FUZZ_TARGETS angle eop iso8601 leap_seconds omm spk tle)
 
 foreach(name IN LISTS ASTRO_FUZZ_TARGETS)
     add_executable(astro_fuzz_${name} ${name}.cpp)
