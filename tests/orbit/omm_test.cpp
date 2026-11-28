@@ -262,6 +262,8 @@ TEST(Omm, ParseGpDataUsesTheDetectedFormat) {
     ASSERT_EQ(tle.size(), 1u);
     expectSame(tle[0], Tle::parseMany(readFile("iss.tle")).at(0));
     EXPECT_TRUE(parseGpData("").empty());
+    // What CelesTrak sends in place of data is neither OMM nor TLE text: it throws, quoting it.
+    expectError([] { (void)parseGpData("No GP data found"); }, {"'No GP data found' is not an element set"});
 }
 
 TEST(Omm, GpFormatPrintsItsName) {

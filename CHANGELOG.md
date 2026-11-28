@@ -17,6 +17,15 @@ change that breaks existing code raises the minor number.
   system and theory (refusing SGP4-XP sets), and are fuzzed like the TLE reader. See
   [Satellite geometry](docs/guide/satellite-geometry.md).
 
+### Changed
+
+- **`Tle::parseMany` throws for a name line that no set follows** (another name, or the end of the
+  text). Text that is not element sets used to give an empty vector and no error: CelesTrak's
+  replies "No GP data found" and "GP data has not updated since your last successful download",
+  read as names, gave no sets. It now throws `astro::Error` with the line number, quoting the
+  line. `parseGpData` throws the same way. Text with only blank lines and comments still gives no
+  sets. Code that fed `parseMany` stray text lines must remove them first.
+
 ## [0.4.0] - 2026-11-15
 
 ### Breaking changes

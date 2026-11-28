@@ -160,7 +160,8 @@ ASTRO_EXPORT std::ostream& operator<<(std::ostream& os, GpFormat value);
 
 /// Element sets from text in any of the five formats, chosen by detectGpFormat(): parseOmmCsv, parseOmmJson,
 /// parseOmmXml, parseOmmKvn, or Tle::parseMany(text, verifyChecksum). `verifyChecksum` is used for TLE text
-/// only. Throws astro::Error as the parser it uses does.
+/// only. Throws astro::Error as the parser it uses does. Text in none of the formats is read as TLE text and
+/// throws there, quoting its first line: CelesTrak's "No GP data found", for example, is not an empty result.
 [[nodiscard]] ASTRO_EXPORT std::vector<Tle> parseGpData(std::string_view text, bool verifyChecksum = true);
 
 ASTRO_DLL_WARNINGS_POP

@@ -37,7 +37,10 @@ Things to know about `Sgp4`:
   failure at every sample, `tryPropagate(dt)` (and `tryPropagateMinutes(minutes)`) returns an
   `Sgp4Result`, the state and its status, instead of throwing.
 - **Element sets.** `Tle::parseMany` reads a file of sets (with or without name lines);
-  `line1()` and `line2()` write a set back and throw if a value does not fit its columns.
+  `line1()` and `line2()` write a set back and throw if a value does not fit its columns. A name
+  line must be followed by its set, so text that is not element sets (CelesTrak's "No GP data
+  found", a server's error message) throws `astro::Error` quoting its first line, rather than
+  returning no sets.
 
 ### Catalog numbers above 99 999: CSV, JSON, XML and KVN
 
