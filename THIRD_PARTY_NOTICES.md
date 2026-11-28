@@ -124,6 +124,11 @@ element sets and reference output published with the same paper (distributed
 via CelesTrak and with the MIT-licensed python-sgp4 package). They are used
 only as test data.
 
+The files in `tests/data/celestrak/` (and their copies in `fuzz/corpus/omm/`) are GP element sets
+for three objects, downloaded from CelesTrak's `gp.php` (<https://celestrak.org/NORAD/elements/>)
+on 2026-11-28 in its TLE, CSV, JSON, XML and KVN formats, unchanged. They are used only as test
+data.
+
 ## NASA CARA collision probability test cases
 
 `tests/orbit/conjunction_reference.h` (used by the tests and by `studies/conjunctions.cpp`) holds,

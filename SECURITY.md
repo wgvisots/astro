@@ -31,6 +31,6 @@ The library does no networking. The main attack surface is its file and text par
 - SPK ephemeris files (`.bsp`)
 - EOP files (`finals2000A`, C04)
 - leap-second tables
-- TLEs
+- TLEs, and GP element sets in the OMM formats (CSV, JSON, XML, KVN)
 
 A crash or memory error on malformed input is in scope.

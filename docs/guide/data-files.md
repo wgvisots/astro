@@ -138,6 +138,7 @@ used (or their dates and checksums) with the result.
 | `LeapSecondTable::load` / `parse` | IERS `Leap_Second.dat`, IETF/NIST `leap-seconds.list`, USNO `tai-utc.dat` |
 | `SpkEphemeris` | JPL/NAIF SPK (`.bsp`), segment types 2 and 3, J2000/ICRF frame, either byte order |
 | `Tle::parse` / `Tle::parseMany` | two-line and three-line element sets, Alpha-5 catalogue numbers |
+| `parseOmmCsv` / `parseOmmJson` / `parseOmmXml` / `parseOmmKvn` / `parseGpData` | GP element sets as OMM keywords in CSV, JSON, CCSDS OMM XML and KVN (CelesTrak, Space-Track), any catalogue number |
 
 All loaders are strict:
 - A malformed line is an error that gives the line number. It is never skipped, because a skipped
