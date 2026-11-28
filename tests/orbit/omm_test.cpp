@@ -433,7 +433,11 @@ TEST(Omm, KeywordGivenTwiceThrowsAndUnknownOnesAreIgnored) {
 // ---------------------------------------------------------------------------------------------------------------
 
 TEST(OmmCsv, QuotedFields) {
-    EXPECT_EQ(csvSet("OBJECT_NAME", R"("FOO, ""BAR""")").name, R"(FOO, "BAR")");
+    // The raw strings are named outside the EXPECT macros: MSVC's traditional preprocessor reads escapes such as
+    // \u inside a raw string that is a macro argument.
+    const std::string quotedName = R"("FOO, ""BAR""")";
+    const std::string plainName  = R"(FOO, "BAR")";
+    EXPECT_EQ(csvSet("OBJECT_NAME", quotedName).name, plainName);
     EXPECT_EQ(csvSet("OBJECT_NAME", "\"two\nlines\"").name, "two\nlines");
     EXPECT_EQ(csvSet("OBJECT_NAME", "  padded  ").name, "padded");
     // Space-Track's CSV quotes every field, header included.
@@ -499,15 +503,18 @@ TEST(OmmJson, SingleObjectEmptyArrayAndStrings) {
 
 TEST(OmmJson, NullIsAbsentAndEscapesAreDecoded) {
     EXPECT_EQ(parseOmmJson(ommJson("null")).at(0).name, "");
-    EXPECT_EQ(parseOmmJson(ommJson(R"("a\"b\\c\/d\te")")).at(0).name, "a\"b\\c/d\te");
-    EXPECT_EQ(parseOmmJson(ommJson(R"("caf\u00e9 \u20AC \ud83d\ude80")")).at(0).name,
-              "caf\xC3\xA9 \xE2\x82\xAC \xF0\x9F\x9A\x80");
+    // Named outside the EXPECT macros, for MSVC (see OmmCsv.QuotedFields).
+    const std::string escapes = R"("a\"b\\c\/d\te")";
+    const std::string unicode = R"("caf\u00e9 \u20AC \ud83d\ude80")";
+    EXPECT_EQ(parseOmmJson(ommJson(escapes)).at(0).name, "a\"b\\c/d\te");
+    EXPECT_EQ(parseOmmJson(ommJson(unicode)).at(0).name, "caf\xC3\xA9 \xE2\x82\xAC \xF0\x9F\x9A\x80");
     expectError([] { (void)parseOmmJson(ommJson("null", R"(,"BSTAR":null)")); }, {"BSTAR is given twice"});
 }
 
 TEST(OmmJson, NestedValuesOfIgnoredKeywordsAreSkipped) {
     const std::string nested = R"(,"X":{"a":[1,2,{"b":null}],"c":"]}"},"Y":[],"Z":{})";
-    EXPECT_EQ(parseOmmJson(ommJson(R"("N")", nested)).at(0).name, "N");
+    const std::string name   = R"("N")";
+    EXPECT_EQ(parseOmmJson(ommJson(name, nested)).at(0).name, "N");
     expectError([] { (void)parseOmmJson(ommJson(R"(["N"])")); }, {"OBJECT_NAME is an array or an object"});
     std::string deep = ",\"X\":";
     for (int i = 0; i < 70; ++i) {
